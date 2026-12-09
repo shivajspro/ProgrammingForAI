@@ -24,6 +24,10 @@ LATLNG_BOX = (51.2, 55.6, -10.8, -5.2)
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I)
 PHONE = re.compile(r"(?:\+353|\b0)\s?\(?\d{1,2}\)?[\s-]?\d{3}[\s-]?\d{3,4}\b")
 
+MINOR_WORKS = r"extension|alteration|change of use|amend|condition|shop ?front|signage|conversion|renovat|refurbish|porch|attic|dormer|retain|retention"
+NEW_HOMES = (r"construct|erect|\bbuild|\bnew\b|replace|demoli|change of house type|residential development|housing development"
+             r"|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\s*(?:no\.?)?\s*(?:[\w-]+\s+){0,4}(?:dwelling|house|unit|apartment|home|bungalow)s?\b")
+
 DECISION_RULES = [
     ("SPLIT", r"GRANT.*REFUS|REFUS.*GRANT"),
     ("INVALID", r"INVALID|INCOMPLETE"),
@@ -364,7 +368,10 @@ def build_outcomes(planning, notices, links, coverage, retrieved, log):
                                              bcms_notices=("notice_number", "nunique"),
                                              bcms_dwelling_units=("bcms_units", "max"))
     g = planning[planning.is_granted.eq(1)].set_index("application_id")
-    out = g[["council_key", "application_type", "residential_units", "effective_grant_date", "effective_expiry_date"]].join(agg)
+    text = g.development_description.fillna("").str.lower()
+    g = g.assign(minor_works_only=(text.str.contains(MINOR_WORKS, regex=True) & ~text.str.contains(NEW_HOMES, regex=True)).astype(int))
+    out = g[["council_key", "application_type", "residential_units", "minor_works_only", "effective_grant_date",
+             "effective_expiry_date"]].join(agg)
     out["bcms_notices"] = out.bcms_notices.fillna(0).astype(int)
     out = out.reset_index()
     start = out.council_key.map(coverage.set_index("council_key").cohort_start_year)
@@ -379,6 +386,7 @@ def build_outcomes(planning, notices, links, coverage, retrieved, log):
         ("not a buildable permission type", ~out.application_type.isin(["PERMISSION", "PERMISSION_AND_RETENTION", "PERMISSION_CONSEQUENT"])),
         ("residential units missing", out.residential_units.isna()),
         ("no new homes (units = 0)", out.residential_units.eq(0)),
+        ("minor works on an existing building (description)", out.minor_works_only.eq(1)),
         ("permission window still open", ~window_closed),
     ]
     for label, mask in rules:
