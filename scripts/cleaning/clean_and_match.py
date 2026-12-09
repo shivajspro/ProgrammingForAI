@@ -32,6 +32,12 @@ DECISION_RULES = [
     ("EXEMPT", r"EXEMPT"),
     ("GRANTED", r"GRANT|CONDITIONAL|APPROV"),
 ]
+APPEAL_RULES = [
+    ("NO_DECISION", r"^$|^N/?A$"),
+    ("WITHDRAWN_OR_DISMISSED", r"WITHDRAW|DISMISS|LEAVE TO APPEAL REFUSED|INVALID"),
+    ("REFUSED", r"REFUS"),
+    ("GRANTED", r"GRANT|CONDITION|MODIF|ATTACH|REMOVE|AMEND|APPROV"),
+]
 TYPE_RULES = [
     ("EXTENSION_OF_DURATION", r"EXTENSION OF DURATION|EXTEND|\bEOD\b"),
     ("OUTLINE", r"OUTLINE"),
@@ -144,12 +150,22 @@ def clean_planning(con, retrieved, log):
     log.add(ds, "expiry on or before grant date", bad_exp.sum(), "expiry set to NULL (grant + 5 years used later)")
     df.loc[bad_exp, "expiry_date"] = pd.NaT
 
-    granted = df.decision.eq("GRANTED") | (df.grant_date.notna() & ~df.decision.isin(["REFUSED", "INVALID", "WITHDRAWN", "SPLIT"]))
+    df["appeal_decision_raw"] = raw.AppealDecision.str.strip()
+    df["appeal_outcome"] = categorise(raw.AppealDecision, APPEAL_RULES, "OTHER")
+    df.loc[df.appeal_outcome.isna(), "appeal_outcome"] = None
+    council_granted = df.decision.eq("GRANTED") | (df.grant_date.notna() & ~df.decision.isin(["REFUSED", "INVALID", "WITHDRAWN", "SPLIT"]))
+    refused_on_appeal = council_granted & df.appeal_outcome.eq("REFUSED")
+    log.add(ds, "granted by council but refused on appeal", refused_on_appeal.sum(), "is_granted = 0")
+    granted = council_granted & ~refused_on_appeal
     df["is_granted"] = granted.astype(int)
-    df["effective_grant_date"] = df.grant_date.where(df.grant_date.notna(), df.decision_date.where(granted))
-    df["effective_expiry_date"] = df.expiry_date.where(df.expiry_date.notna(),
-                                                       df.effective_grant_date + pd.DateOffset(years=5))
+    df["council_grant_date"] = df.grant_date.where(df.grant_date.notna(), df.decision_date.where(council_granted))
     log.add(ds, "granted with no grant date (decision date used)", (granted & df.grant_date.isna()).sum(), "decision date used")
+    on_appeal = granted & df.appeal_outcome.eq("GRANTED") & df.appeal_decision_date.notna() & \
+        (df.appeal_decision_date > df.council_grant_date.fillna(pd.Timestamp("1900-01-01")))
+    log.add(ds, "granted on appeal", on_appeal.sum(), "appeal decision date used as final grant date")
+    df["effective_grant_date"] = df.council_grant_date.where(~on_appeal, df.appeal_decision_date).where(granted)
+    expiry_ok = df.expiry_date.notna() & (df.expiry_date > df.effective_grant_date + pd.DateOffset(years=2))
+    df["effective_expiry_date"] = df.expiry_date.where(expiry_ok, df.effective_grant_date + pd.DateOffset(years=5))
 
     units = pd.to_numeric(raw.NumResidentialUnits, errors="coerce")
     log.add(ds, "negative residential units", (units < 0).sum(), "set to NULL")
@@ -294,10 +310,13 @@ def match(planning, notices, refs, log):
     links = links.drop_duplicates(["notice_number", "application_id"]).reset_index(drop=True)
 
     info = notices.set_index("notice_number")[["bcms_grant_date", "commencement_date"]]
-    grant = planning.set_index("application_id").effective_grant_date
+    dates = planning.set_index("application_id")
     links["bcms_grant_date"] = links.notice_number.map(info.bcms_grant_date)
-    links["planning_grant_date"] = links.application_id.map(grant)
-    diff = (links.bcms_grant_date - links.planning_grant_date).dt.days.abs()
+    links["planning_grant_date"] = links.application_id.map(dates.council_grant_date)
+    appeal_date = links.application_id.map(dates.appeal_decision_date)
+    diff_council = (links.bcms_grant_date - links.planning_grant_date).dt.days.abs()
+    diff_appeal = (links.bcms_grant_date - appeal_date).dt.days.abs()
+    diff = pd.concat([diff_council, diff_appeal], axis=1).min(axis=1)
     links["grant_date_diff_days"] = diff
     links["confidence"] = np.where(diff.isna(), "unchecked", np.where(diff <= DATE_MATCH_DAYS, "high", "low"))
     commence = links.notice_number.map(info.commencement_date)

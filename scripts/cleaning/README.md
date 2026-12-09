@@ -20,6 +20,8 @@ Run by `notebooks/03_load_raw_to_sqlite.ipynb` and `notebooks/04_clean_and_match
 | Wrong matches | BCMS grant date compared with the planning grant date: within 60 days = high confidence; more = low (excluded from outcomes); commencement over 30 days before grant = low |
 | Decisions written about 195 ways | Categorised as GRANTED, REFUSED, SPLIT, INVALID, WITHDRAWN, EXEMPT, OTHER |
 | Application types written about 79 ways | Categorised as PERMISSION, RETENTION, PERMISSION_AND_RETENTION, OUTLINE, EXTENSION_OF_DURATION, PERMISSION_CONSEQUENT, SECTION_5, OTHER |
+| Granted by the council but refused on appeal | Not a permission: `is_granted = 0` |
+| Granted on appeal | Appeal decision date used as the final grant date; links checked against both the council and the appeal date |
 | Granted but no grant date | Decision date used |
 | No or invalid expiry date | Grant date + 5 years |
 | Impossible dates | Before 1990 or more than a year after retrieval set to NULL (expiry allowed up to 12 years) |
