@@ -1,0 +1,26 @@
+{
+  "dataset": "Census 2022 Small Area Population Statistics (SAPS)",
+  "publisher": "Central Statistics Office (CSO)",
+  "source": "https://www.cso.ie/en/media/csoie/census/census2022/SAPS_2022_Small_Area_UR_171024.csv",
+  "access": "Bulk CSV download",
+  "licence": "CC BY 4.0",
+  "retrieved_at_utc": "2026-12-09T11:05:20Z",
+  "rows": 18920,
+  "columns": 795,
+  "join_key": "Small area code (GEOGID) to small_area_boundaries SA_GEOGID_2022",
+  "output_parts": [
+    "saps_2022_small_areas.csv.gz"
+  ],
+  "files": [
+    {
+      "file": "saps_2022_glossary.xlsx",
+      "bytes": 35052,
+      "sha256": "014a3c74a538bfc41fd4f522d3dd6b355c01e5b192fdb76d40f52086cc042b5d"
+    },
+    {
+      "file": "saps_2022_small_areas.csv.gz",
+      "bytes": 13570235,
+      "sha256": "baf62b2f48771d1b50dd6ce687125ea30429cdad8e5f8ac5e029c94d829993f1"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "dataset": "Building Commencement and Completion Data 2014 - Present (BCMS)",
+  "publisher": "National Building Control Office",
+  "source": "https://data.nbco.gov.ie/dataset/2704a333-874d-46f5-b3bc-3673766bf816/resource/0774e781-7af8-46da-b623-872e74cf541e/download/buildingscnscccs.csv",
+  "access": "Bulk CSV download",
+  "licence": "CC BY 4.0",
+  "retrieved_at_utc": "2026-12-09T11:04:37Z",
+  "rows": 258159,
+  "columns_kept": 97,
+  "dropped_personal_columns": [
+    "CN_Building_Name",
+    "CN_Project_Name"
+  ],
+  "join_key": "CN_Planning_Permission_Number + LocalAuthority (fallback: CN_LAT/CN_LNG)",
+  "output_parts": [
+    "bcms_commencements_completions.csv.gz"
+  ],
+  "files": [
+    {
+      "file": "bcms_commencements_completions.csv.gz",
+      "bytes": 37132257,
+      "sha256": "531091e80ad26a23d6857edf47d3caf8b4f6bbab12975dec78ce93114ca86b63"
+    },
+    {
+      "file": "commencement_notice_fields.pdf",
+      "bytes": 785338,
+      "sha256": "084400fecafc002cb406d58c565485eefe17f1b0bb04f6b3503fe6dd6a9441ae"
+    },
+    {
+      "file": "completion_certificate_fields.pdf",
+      "bytes": 1122784,
+      "sha256": "933595a272b61d3e9ebf87fd923086d70f54c2320ea6ced5023edc9aed6a59cd"
+    }
+  ]
+}

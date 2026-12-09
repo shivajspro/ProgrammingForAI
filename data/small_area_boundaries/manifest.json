@@ -1,0 +1,20 @@
+{
+  "dataset": "CSO Small Areas - National Statistical Boundaries - 2022 - Generalised 20m",
+  "publisher": "Tailte Eireann",
+  "source": "https://data-osi.opendata.arcgis.com/api/download/v1/items/9472cff586d74f2ba3c240d4344c5720/geojson?layers=0",
+  "access": "GeoJSON download (fallback: ArcGIS REST API)",
+  "licence": "CC BY 4.0",
+  "retrieved_at_utc": "2026-12-09T11:05:42Z",
+  "features": 18919,
+  "join_key": "SA_GEOGID_2022 / SA_PUB2022 to census_small_areas; spatial join to planning and BCMS points",
+  "output_parts": [
+    "small_areas_2022_generalised_20m.geojson.gz"
+  ],
+  "files": [
+    {
+      "file": "small_areas_2022_generalised_20m.geojson.gz",
+      "bytes": 11368602,
+      "sha256": "97918e16ca69e1d49b033f7258efce583c42439ce7879cb107cdc2d834457d04"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "dataset": "National Planning Application Database (NPAD)",
+  "publisher": "Department of Housing, Local Government and Heritage",
+  "source": "https://services.arcgis.com/NzlPQPKn5QF9v2US/arcgis/rest/services/IrishPlanningApplications/FeatureServer/0",
+  "access": "ArcGIS REST API, paged by OBJECTID",
+  "licence": "CC BY 4.0",
+  "retrieved_at_utc": "2026-12-09T13:06:54Z",
+  "rows": 515083,
+  "rows_reported_by_api": 515083,
+  "dropped_personal_columns": [
+    "ApplicantForename",
+    "ApplicantSurname",
+    "ApplicantAddress"
+  ],
+  "date_fields_format": "milliseconds since 1970-01-01 UTC",
+  "coordinates": "ITMEasting / ITMNorthing (EPSG:2157), filled from the feature geometry",
+  "rows_with_coordinates": 515083,
+  "output_parts": [
+    "planning_applications.csv.gz"
+  ],
+  "files": [
+    {
+      "file": "planning_applications.csv.gz",
+      "bytes": 72881046,
+      "sha256": "a85c94dba03245885410953a02c9061e476bc2dda6f0cd11f6a5b17e5d8d8344"
+    }
+  ]
+}

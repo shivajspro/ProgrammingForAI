@@ -1,0 +1,27 @@
+{
+  "dataset": "HPM09 - Residential Property Price Index",
+  "publisher": "Central Statistics Office (CSO)",
+  "source": "https://ws.cso.ie/public/api.restful/PxStat.Data.Cube_API.ReadDataset/HPM09/JSON-stat/2.0/en",
+  "access": "CSO PxStat REST API (JSON-stat 2.0)",
+  "licence": "CC BY 4.0",
+  "retrieved_at_utc": "2026-12-09T11:05:54Z",
+  "rows": 20880,
+  "dimensions": [
+    "STATISTIC",
+    "TLIST(M1)",
+    "C02803V03373"
+  ],
+  "join_key": "Month and region to planning grant date and location",
+  "files": [
+    {
+      "file": "hpm09.csv",
+      "bytes": 2526600,
+      "sha256": "b389a07a599a005172e1e6c350b1d325bf25beda954703a90ea290562379aa52"
+    },
+    {
+      "file": "hpm09_raw.json",
+      "bytes": 134055,
+      "sha256": "6a552e769c5cc6303fbd4838efb0eeef8b3e20654634d6e3fe9fcc81f3766f1f"
+    }
+  ]
+}
