@@ -334,7 +334,7 @@ def main():
                 "Gradient boosting flags never-built permissions best", "PR-AUC on 2021 test grants (never built = positive)",
                 os.path.join(args.figures, "model_comparison_pr_auc.png"), highlight="Gradient boosting")
     figure_bars(list(ablation.features), list(ablation.test_pr_auc), test.never_built.mean(),
-                "Each data source adds signal", "PR-AUC on 2021 test grants",
+                "Census context adds the most signal; prices add none", "PR-AUC on 2021 test grants",
                 os.path.join(args.figures, "ablation_pr_auc.png"), highlight="All (+ council)")
     top = importance.head(15)
     fig, ax = plt.subplots(figsize=(6.4, 5.2))

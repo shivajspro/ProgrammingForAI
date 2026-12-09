@@ -45,7 +45,7 @@ def main():
     parts = split_if_large(gz_path)
     write_manifest(out_dir, {
         "dataset": "Building Commencement and Completion Data 2014 - Present (BCMS)",
-        "publisher": "National Building Control and Market Surveillance Office",
+        "publisher": "National Building Control Office",
         "source": CSV_URL,
         "access": "Bulk CSV download",
         "licence": "CC BY 4.0",

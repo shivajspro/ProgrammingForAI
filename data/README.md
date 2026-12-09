@@ -5,7 +5,7 @@ Raw datasets for the project "Which planning permissions never get built?".
 | Folder | Dataset | Publisher | Access | Licence |
 |---|---|---|---|---|
 | `planning_applications/` | National Planning Application Database (NPAD) | Department of Housing, Local Government and Heritage | ArcGIS REST API | CC BY 4.0 |
-| `bcms_commencements/` | Building Commencement and Completion Data 2014 - Present | National Building Control and Market Surveillance Office | Bulk CSV | CC BY 4.0 |
+| `bcms_commencements/` | Building Commencement and Completion Data 2014 - Present | National Building Control Office | Bulk CSV | CC BY 4.0 |
 | `census_small_areas/` | Census 2022 Small Area Population Statistics | Central Statistics Office | Bulk CSV | CC BY 4.0 |
 | `small_area_boundaries/` | CSO Small Areas 2022, Generalised 20m | Tailte Eireann | GeoJSON / ArcGIS REST API | CC BY 4.0 |
 | `property_price_index/` | HPM09 Residential Property Price Index | Central Statistics Office | PxStat REST API | CC BY 4.0 |
