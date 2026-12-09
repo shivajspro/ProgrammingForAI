@@ -9,6 +9,7 @@ NAME = "planning_applications"
 LAYER_URL = ("https://services.arcgis.com/NzlPQPKn5QF9v2US/arcgis/rest/services/"
              "IrishPlanningApplications/FeatureServer/0")
 PAGE_SIZE = 2000
+OUT_SR = 2157
 
 
 def fetch_fields():
@@ -27,13 +28,33 @@ def fetch_page(last_object_id):
         "outFields": "*",
         "orderByFields": "OBJECTID ASC",
         "resultRecordCount": PAGE_SIZE,
-        "returnGeometry": "false",
+        "returnGeometry": "true",
+        "outSR": OUT_SR,
         "f": "json",
     }
     payload = get(LAYER_URL + "/query", params=params).json()
     if "error" in payload:
         raise RuntimeError(payload["error"])
-    return [feature["attributes"] for feature in payload.get("features", [])]
+    records = []
+    for feature in payload.get("features", []):
+        record = feature["attributes"]
+        x, y = point_from_geometry(feature.get("geometry"))
+        if x is not None and not record.get("ITMEasting"):
+            record["ITMEasting"], record["ITMNorthing"] = round(x, 2), round(y, 2)
+        records.append(record)
+    return records
+
+
+def point_from_geometry(geometry):
+    if not geometry:
+        return None, None
+    if "x" in geometry and "y" in geometry and geometry["x"] is not None:
+        return geometry["x"], geometry["y"]
+    points = geometry.get("points") or [p for ring in geometry.get("rings", []) for p in ring]
+    points = [p for p in points if p and len(p) >= 2]
+    if not points:
+        return None, None
+    return sum(p[0] for p in points) / len(points), sum(p[1] for p in points) / len(points)
 
 
 def main():
@@ -45,7 +66,7 @@ def main():
     expected = fetch_count()
 
     csv_path = os.path.join(out_dir, "planning_applications.csv")
-    rows, last_id = 0, -1
+    rows, last_id, with_xy = 0, -1, 0
     with open(csv_path, "w", newline="", encoding="utf-8") as handle:
         writer = csv.DictWriter(handle, fieldnames=kept, extrasaction="ignore")
         writer.writeheader()
@@ -55,9 +76,11 @@ def main():
                 break
             writer.writerows(page)
             rows += len(page)
+            with_xy += sum(1 for record in page if record.get("ITMEasting"))
             last_id = max(record["OBJECTID"] for record in page)
             print(f"{NAME}: {rows:,}/{expected:,}", end="\r", flush=True)
     print()
+    print(f"{NAME}: {with_xy:,} of {rows:,} rows have coordinates")
 
     parts = split_if_large(gzip_file(csv_path))
     write_manifest(out_dir, {
@@ -71,7 +94,8 @@ def main():
         "rows_reported_by_api": expected,
         "dropped_personal_columns": dropped,
         "date_fields_format": "milliseconds since 1970-01-01 UTC",
-        "coordinates": "ITMEasting / ITMNorthing (EPSG:2157)",
+        "coordinates": "ITMEasting / ITMNorthing (EPSG:2157), filled from the feature geometry",
+        "rows_with_coordinates": with_xy,
         "output_parts": [os.path.basename(p) for p in parts],
     })
     if rows != expected:

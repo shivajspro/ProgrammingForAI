@@ -23,6 +23,8 @@ ITM_BOX = (400000, 800000, 490000, 980000)
 LATLNG_BOX = (51.2, 55.6, -10.8, -5.2)
 NOISE_WORDS = r"\b(PLANNING|PERMISSION|PERM|REG|REF|REFERENCE|NO|NUMBER|FILE|APPLICATION|APP)\b\.?"
 EXEMPT_PATTERN = r"exempt|n/?a\b|none|not applicable|section ?5|no planning|pre.?63|pre.?1963|unknown|tbc"
+GRANT_POSITIVE = r"GRANT|CONDITIONAL|APPROV|PERMISSION GRANTED"
+GRANT_NEGATIVE = r"REFUS|INVALID|WITHDRAW|EXEMPT|NOT REQUIRED|DECLINE"
 EMAIL_PATTERN = r"[\w.+-]+@[\w-]+\.[a-z]{2,}"
 PHONE_PATTERN = r"(?:\+353|\b0)\s?\(?\d{1,2}\)?[\s-]?\d{3}[\s-]?\d{3,4}\b"
 
@@ -393,13 +395,16 @@ def check_planning(data_dir, manifest, retrieved, report, samples_dir):
         report.table(years.value_counts().head(12).rename_axis("years").reset_index(name="rows"))
 
     report.h(3, "2.6 Grants by year (censoring check)")
-    is_grant = pd.Series(False, index=df.index)
-    if cols["decision"]:
-        dec = df[cols["decision"]].fillna("").str.upper()
-        is_grant = dec.str.contains("GRANT") & ~dec.str.contains("REFUS")
     grant_date = d("granted") if d("granted") is not None else d("decided")
     if grant_date is None:
         grant_date = pd.Series(pd.NaT, index=df.index)
+    is_grant = pd.Series(False, index=df.index)
+    if cols["decision"]:
+        dec = df[cols["decision"]].fillna("").str.upper().str.strip()
+        negative = dec.str.contains(GRANT_NEGATIVE, regex=True)
+        is_grant = (dec.str.contains(GRANT_POSITIVE, regex=True) | grant_date.notna()) & ~negative
+        report.p("Decision values counted as grants (top 15):")
+        report.table(dec[is_grant].value_counts().head(15).rename_axis("decision").reset_index(name="rows"))
     df["_is_grant"] = is_grant
     df["_grant_date"] = grant_date
     report.kv("Rows with a grant decision", f"{int(is_grant.sum()):,} ({pct(is_grant.sum(), len(df))}%)")
@@ -831,7 +836,7 @@ def check_spatial(planning, bcms, boundaries, report):
         report.p("geopandas not installed; skipped (it is pre-installed on Colab).")
         return
     try:
-        areas = gpd.read_file(boundaries[0])
+        areas = gpd.read_file("/vsigzip/" + boundaries[0])
         if areas.crs is None:
             areas = areas.set_crs(4326)
         report.kv("Boundary CRS", str(areas.crs))
