@@ -185,6 +185,50 @@ def figure_bars(labels, values, reference, title, xlabel, path, highlight=None):
     plt.close(fig)
 
 
+def robustness_checks(con, test, preds, n_boot=1000):
+    rng = np.random.default_rng(SEED)
+    y = test.never_built.values
+    rows = []
+    idx = [rng.integers(0, len(y), len(y)) for _ in range(n_boot)]
+    boot = {}
+    for name, (_, p_test, _) in preds.items():
+        pr = np.array([average_precision_score(y[i], p_test[i]) for i in idx])
+        roc = np.array([roc_auc_score(y[i], p_test[i]) for i in idx])
+        boot[name] = pr
+        rows.append({"check": "bootstrap 95% CI", "model": name, "metric": "pr_auc",
+                     "value": average_precision_score(y, p_test), "ci_low": np.percentile(pr, 2.5), "ci_high": np.percentile(pr, 97.5)})
+        rows.append({"check": "bootstrap 95% CI", "model": name, "metric": "roc_auc",
+                     "value": roc_auc_score(y, p_test), "ci_low": np.percentile(roc, 2.5), "ci_high": np.percentile(roc, 97.5)})
+    for other in ["Logistic regression", "Random forest", "Council historical rate"]:
+        diff = boot["Gradient boosting"] - boot[other]
+        rows.append({"check": "paired bootstrap difference", "model": f"Gradient boosting - {other}", "metric": "pr_auc",
+                     "value": float(np.mean(diff)), "ci_low": np.percentile(diff, 2.5), "ci_high": np.percentile(diff, 97.5)})
+
+    p_gb = preds["Gradient boosting"][1]
+    order = np.argsort(-p_gb)
+    for share in (0.1, 0.2):
+        top = order[: int(len(order) * share)]
+        rows.append({"check": f"top {int(share * 100)}% by predicted risk", "model": "Gradient boosting",
+                     "metric": "never_built_share", "value": y[top].mean(), "ci_low": np.nan, "ci_high": np.nan,
+                     "lift_over_base_rate": y[top].mean() / y.mean()})
+
+    low = pd.read_sql("""SELECT l.application_id, MIN(n.commencement_date) AS low_commencement
+                         FROM planning_bcms_links l JOIN clean_bcms_notices n USING (notice_number)
+                         WHERE l.confidence = 'low' GROUP BY l.application_id""", con, parse_dates=["low_commencement"])
+    expiry = pd.read_sql("SELECT application_id, effective_expiry_date FROM permission_outcomes", con,
+                         parse_dates=["effective_expiry_date"])
+    alt = test[["application_id", "never_built"]].merge(low, on="application_id", how="left").merge(expiry, on="application_id", how="left")
+    rescued = alt.low_commencement.notna() & (alt.low_commencement <= alt.effective_expiry_date + pd.Timedelta(days=30))
+    y_alt = np.where(rescued, 0, alt.never_built.values)
+    for label, target in [("labels: high-confidence links only (main)", y), ("labels: low-confidence links also count", y_alt)]:
+        rows.append({"check": "label sensitivity", "model": "Gradient boosting", "metric": f"pr_auc | {label}",
+                     "value": average_precision_score(target, p_gb), "ci_low": np.nan, "ci_high": np.nan,
+                     "base_rate": target.mean()})
+        rows.append({"check": "label sensitivity", "model": "Gradient boosting", "metric": f"roc_auc | {label}",
+                     "value": roc_auc_score(target, p_gb), "ci_low": np.nan, "ci_high": np.nan, "base_rate": target.mean()})
+    return pd.DataFrame(rows)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", required=True)
@@ -328,6 +372,10 @@ def main():
         print(f"  {name}: C-index {row['c_index']:.3f}")
     survival = pd.DataFrame(surv_rows)
 
+    print("Robustness...")
+    robustness = robustness_checks(con, test, preds)
+    print(robustness.round(3).to_string(index=False))
+
     print("Figures...")
     test_metrics = metrics[metrics.split == "test"].set_index("model")
     figure_bars(list(test_metrics.index), list(test_metrics.pr_auc), test.never_built.mean(),
@@ -388,6 +436,7 @@ def main():
     tables = {"model_metrics": metrics, "model_tuning": tuning, "ablation_results": ablation,
               "error_breakdown": breakdown, "error_examples": confident.reset_index(drop=True),
               "feature_importance": importance, "km_curves": km, "survival_metrics": survival,
+              "robustness_results": robustness,
               "test_predictions": out}
     for name, frame in tables.items():
         con.execute(f"DROP TABLE IF EXISTS {name}")
