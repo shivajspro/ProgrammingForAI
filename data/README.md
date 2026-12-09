@@ -10,12 +10,22 @@ Raw datasets for the project "Which planning permissions never get built?".
 | `small_area_boundaries/` | CSO Small Areas 2022, Generalised 20m | Tailte Eireann | GeoJSON / ArcGIS REST API | CC BY 4.0 |
 | `property_price_index/` | HPM09 Residential Property Price Index | Central Statistics Office | PxStat REST API | CC BY 4.0 |
 
+## Where the data lives
+
+The data files are stored in the shared Google Drive folder `Programming for AI Project/data/raw/<dataset>/`, not in Git. This repository keeps only each dataset's `README.md` and `manifest.json` (source, licence, retrieval time, row count, file checksums).
+
 ## Download
+
+In Google Colab: open `notebooks/01_data_collection.ipynb` and run all cells. It downloads into the Drive folder and copies the manifests back into this repository.
+
+Locally (saves into `data/` in this repository, ignored by Git):
 
 ```bash
 pip install -r requirements.txt
 python scripts/data_collection/run_all.py
 ```
+
+To save somewhere else, set `PFAI_DATA_DIR`, for example `PFAI_DATA_DIR=/path/to/data/raw`.
 
 A single dataset: `python scripts/data_collection/run_all.py fetch_bcms_commencements`
 

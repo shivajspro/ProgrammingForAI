@@ -1,3 +1,10 @@
 __pycache__/
 *.pyc
 *.tmp
+.ipynb_checkpoints/
+data/**/*
+!data/**/
+!data/**/README.md
+!data/**/manifest.json
+*.db
+*.sqlite

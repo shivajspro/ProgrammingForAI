@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 import requests
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-DATA_DIR = os.path.join(ROOT, "data")
+DATA_DIR = os.environ.get("PFAI_DATA_DIR") or os.path.join(ROOT, "data")
 MAX_PART_BYTES = 95 * 1024 * 1024
 HEADERS = {"User-Agent": "NCI-ProgrammingForAI-student-project/1.0"}
 
