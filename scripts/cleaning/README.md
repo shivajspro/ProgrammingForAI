@@ -38,7 +38,7 @@ Granted applications that:
 1. were granted from 2015 (BCMS started in March 2014) and from the first year the council's planning data covers (`council_coverage`);
 2. were granted up to 2021, so the standard five-year window can have closed;
 3. are buildable permissions (PERMISSION, PERMISSION_AND_RETENTION, PERMISSION_CONSEQUENT);
-4. have at least one residential unit recorded, and a description that is not only minor works on an existing building (extension, alteration, change of use, condition amendment, shop front, retention) with no sign of new homes;
+4. have at least one residential unit recorded, and a description that describes new homes (`describes_new_homes`): references to an existing, owned or served home are removed first, a home word must remain, and if works such as an extension or retention are also mentioned a new home must be named explicitly;
 5. have an expiry date before the data was retrieved.
 
 `activated` = a matched, high-confidence commencement notice on or before expiry (+30 days).

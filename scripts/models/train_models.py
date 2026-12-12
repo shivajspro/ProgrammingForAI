@@ -379,10 +379,10 @@ def main():
     print("Figures...")
     test_metrics = metrics[metrics.split == "test"].set_index("model")
     figure_bars(list(test_metrics.index), list(test_metrics.pr_auc), test.never_built.mean(),
-                "Gradient boosting flags never-built permissions best", "PR-AUC on 2021 test grants (never built = positive)",
+                "All three learners beat council history by a similar margin", "PR-AUC on 2021 test grants (never built = positive)",
                 os.path.join(args.figures, "model_comparison_pr_auc.png"), highlight="Gradient boosting")
     figure_bars(list(ablation.features), list(ablation.test_pr_auc), test.never_built.mean(),
-                "Census context adds the most signal; prices add none", "PR-AUC on 2021 test grants",
+                "Feature groups beyond the project record add little", "PR-AUC on 2021 test grants",
                 os.path.join(args.figures, "ablation_pr_auc.png"), highlight="All (+ council)")
     top = importance.head(15)
     fig, ax = plt.subplots(figsize=(6.4, 5.2))

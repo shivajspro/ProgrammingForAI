@@ -24,9 +24,44 @@ LATLNG_BOX = (51.2, 55.6, -10.8, -5.2)
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[a-z]{2,}", re.I)
 PHONE = re.compile(r"(?:\+353|\b0)\s?\(?\d{1,2}\)?[\s-]?\d{3}[\s-]?\d{3,4}\b")
 
-MINOR_WORKS = r"extension|alteration|change of use|amend|condition|shop ?front|signage|conversion|renovat|refurbish|porch|attic|dormer|retain|retention"
-NEW_HOMES = (r"construct|erect|\bbuild|\bnew\b|replace|demoli|change of house type|residential development|housing development"
-             r"|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\s*(?:no\.?)?\s*(?:[\w-]+\s+){0,4}(?:dwelling|house|unit|apartment|home|bungalow)s?\b")
+# A cohort permission must describe new homes. References to an existing, approved, owned or served home
+# (extensions, garages, driveways) are removed first, then a home word must remain. If the text also names
+# works to a building (extension, alteration, retention...), a new home must be named explicitly.
+_SKIP = r"(?:(?!and\b|construct|erect|new\b|build|proposed)[\w'/-]+\s+){0,6}?"
+_HOME_NOUN = r"(?:dwelling ?houses?|dwellings?|houses?|bungalows?|homes?|cottages?|farmhouses?|apartments?|residences?|buildings?)"
+NOT_NEW_HOME = "|".join([
+    r"(?:existing|adjoining|adjacent|neighbouring|original|former|host|main|previous(?:ly)? (?:approved|granted|permitted)"
+    r"|approved|permitted|vacant|derelict)\s+" + _SKIP + _HOME_NOUN,
+    r"(?:extension|alteration|renovation|refurbishment|conversion|modification|amendment|elevational change|change(?! of use)|repair"
+    r"|upgrade|works)s?\s+(?:to|of|at|on)\s+" + _SKIP + _HOME_NOUN,
+    r"\b(?:my|our|his|her|their)\s+(?:[\w'/-]+\s+){0,4}?" + _HOME_NOUN,
+    r"(?:dwelling|house|home|cottage)\s+extension",
+    r"serv(?:e|es|ing)\s+" + _SKIP + _HOME_NOUN,
+    r"nursing home|care home|public house|\b(?:glass|green|pump|boat|farm|club|bird|hen|tool|summer|coach|plant|wash|ware"
+    r"|guest|boiler|fuel|store|tea)\s?houses?\b|house ?hold",
+    r"(?:dwelling|house|bungalow|cottage|residence)\s+(?:known as|at|which)",
+    r"\b(?:to|on|at|into|behind|beside|within)\s+(?:(?:the|an?|said)\s+)?(?:(?:rear|side|front|roof|gable)\s+(?:of\s+)?(?:the\s+)?)?" + _HOME_NOUN,
+    r"(?:granny|family)\s+flat|flat\s+roofs?",
+])
+NEW_HOME = (r"dwelling|dwlling|dellinghouse|\bhouses?\b|bungalow|\bhomes?\b|apartment|duplex|townhouse|cottage|residence"
+            r"|housing|\bflats?\b|maisonette|student accommodation|(?:to|for) residential|residential (?:development|units?"
+            r"|scheme|accommodation)|(?:residential|housing|dwelling) units?|\b\d+\s*(?:no\.?\s*)?units\b"
+            r"|replacement (?:dwelling|house|bungalow|home)|replace it with")
+WORKS_TO_BUILDING = (r"extension|extention|alteration|renovat|refurbish|modification|amendment|\bretain|retention"
+                     r"|dormer window|porch|attic|sunroom|conservatory|enlarge")
+_HOME_WORD = r"(?:dwelling|dwlling|house|bungalow|home|apartment|duplex|townhouse|cottage|residence|unit|flat(?!\s*roof))s?"
+NAMED_NEW_HOME = (r"(?:construct|erect|\bbuild|\bnew\b|proposed|replacement|replace|provision of|change of use|complet"
+                  r"|consist\w* of|comprising|\bfor an?\b)\w*\W+(?:[\w/-]+\W+){0,8}?" + _HOME_WORD +
+                  r"|\b(?:\d+|two|three|four|five|six|seven|eight|nine|ten)\s*(?:no\.?|number)?\s*(?:[\w-]+\s+){0,4}" + _HOME_WORD +
+                  r"|^\W*(?:permission (?:for|to)\W+)?(?:[\w-]+\W+){0,6}?(?:dwelling|house|bungalow|residence)")
+
+
+def describes_new_homes(description):
+    text = description.fillna("").str.lower()
+    rest = text.str.replace(NOT_NEW_HOME, " ", regex=True)
+    works = text.str.contains(WORKS_TO_BUILDING, regex=True)
+    return rest.str.contains(NEW_HOME, regex=True) & (~works | rest.str.contains(NAMED_NEW_HOME, regex=True))
+
 
 DECISION_RULES = [
     ("SPLIT", r"GRANT.*REFUS|REFUS.*GRANT"),
@@ -368,9 +403,8 @@ def build_outcomes(planning, notices, links, coverage, retrieved, log):
                                              bcms_notices=("notice_number", "nunique"),
                                              bcms_dwelling_units=("bcms_units", "max"))
     g = planning[planning.is_granted.eq(1)].set_index("application_id")
-    text = g.development_description.fillna("").str.lower()
-    g = g.assign(minor_works_only=(text.str.contains(MINOR_WORKS, regex=True) & ~text.str.contains(NEW_HOMES, regex=True)).astype(int))
-    out = g[["council_key", "application_type", "residential_units", "minor_works_only", "effective_grant_date",
+    g = g.assign(new_homes_described=describes_new_homes(g.development_description).astype(int))
+    out = g[["council_key", "application_type", "residential_units", "new_homes_described", "effective_grant_date",
              "effective_expiry_date"]].join(agg)
     out["bcms_notices"] = out.bcms_notices.fillna(0).astype(int)
     out = out.reset_index()
@@ -386,7 +420,7 @@ def build_outcomes(planning, notices, links, coverage, retrieved, log):
         ("not a buildable permission type", ~out.application_type.isin(["PERMISSION", "PERMISSION_AND_RETENTION", "PERMISSION_CONSEQUENT"])),
         ("residential units missing", out.residential_units.isna()),
         ("no new homes (units = 0)", out.residential_units.eq(0)),
-        ("minor works on an existing building (description)", out.minor_works_only.eq(1)),
+        ("description does not describe new homes", out.new_homes_described.eq(0)),
         ("permission window still open", ~window_closed),
     ]
     for label, mask in rules:
