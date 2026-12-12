@@ -38,6 +38,7 @@ Open each notebook in Colab from GitHub and click **Runtime → Run all**, in th
 | 04 | `notebooks/04_clean_and_match.ipynb` | raw tables | `clean_*`, `planning_bcms_links`, `council_coverage`, `permission_outcomes`, `data_quality_log` | ~5 min |
 | 05 | `notebooks/05_build_features.ipynb` | clean tables | `model_features` table + `data/processed/model_features.csv.gz` | ~2 min |
 | 06 | `notebooks/06_models_and_error_analysis.ipynb` | `model_features` | result tables (below) + `outputs/figures/*.png` | ~2 min |
+| 07 | `notebooks/07_demo_walkthrough.ipynb` | database (read-only) | Traces one permission from raw API row to model prediction; shows main results (for the demo video) | ~1 min |
 
 Each notebook pulls the latest code, reads its inputs from Drive or SQLite and writes its outputs back, so any stage can be rerun on its own. Only one person should write to the database at a time.
 
