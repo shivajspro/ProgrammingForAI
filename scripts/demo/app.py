@@ -1,6 +1,6 @@
 """Web app (Gradio) for the project demo.
 
-Run in Colab with notebook 09, or locally:
+Run in Colab with notebook 08, or locally:
     python scripts/demo/app.py --db path/to/pai_project.db [--share]
 
 Every number is computed live from the project database with the project's own training code

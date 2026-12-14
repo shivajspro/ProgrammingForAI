@@ -39,8 +39,7 @@ Open each notebook in Colab from GitHub and click **Runtime → Run all**, in th
 | 05 | `notebooks/05_build_features.ipynb` | clean tables | `model_features` table + `data/processed/model_features.csv.gz` | ~2 min |
 | 06 | `notebooks/06_models_and_error_analysis.ipynb` | `model_features` | result tables (below) + `outputs/figures/*.png` | ~2 min |
 | 07 | `notebooks/07_demo_walkthrough.ipynb` | database (read-only) | Demo for the video: live API calls, live reference parsing and new-homes rule, traces one permission from raw API row to prediction, retrains the models live and checks they reproduce the stored results; saves nothing | ~2 min |
-| 08 | `notebooks/08_interactive_demo.ipynb` | database (read-only copy) | Interactive panel (ipywidgets): train and compare models live with chosen feature groups, move the decision threshold, look up one permission, explore never-started rates; logic in `scripts/demo/interactive.py`; saves nothing | ~1 min |
-| 09 | `notebooks/09_web_app.ipynb` | database (read-only copy) | Web app (Gradio 6) with the same four tabs, opened through a temporary public link for presenting; code in `scripts/demo/app.py`; run locally with `pip install "gradio>=6,<7"` then `python scripts/demo/app.py --db $DB`; saves nothing | ~2 min |
+| 08 | `notebooks/08_web_app.ipynb` | database (read-only copy) | Web app (Gradio 6) with the same four tabs, opened through a temporary public link for presenting; code in `scripts/demo/app.py`; run locally with `pip install "gradio>=6,<7"` then `python scripts/demo/app.py --db $DB`; saves nothing | ~2 min |
 
 Each notebook pulls the latest code, reads its inputs from Drive or SQLite and writes its outputs back, so any stage can be rerun on its own. Only one person should write to the database at a time.
 
