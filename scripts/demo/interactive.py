@@ -6,6 +6,7 @@ to the database.
 """
 import json
 import os
+import textwrap
 import sqlite3
 import sys
 import time
@@ -28,7 +29,7 @@ ALL_GROUPS = list(GROUPS.values())
 COLOURS = {"Majority rate": "#b0b0b0", "Council history": "#8c8c8c", "Logistic regression": "#f47230",
            "Random forest": "#00b894", "Gradient boosting": "#257de0"}
 EXAMPLES = {
-    "Correctly flagged: 36 houses, never started (Tipperary 20424)": ("Tipperary County Council", "20424"),
+    "Correctly flagged: housing scheme, never started (Tipperary 20424)": ("Tipperary County Council", "20424"),
     "Correctly cleared: rural house, built (Roscommon 20581)": ("Roscommon County Council", "20581"),
     "False alarm: flagged but built (Meath 211088)": ("Meath County Council", "211088"),
     "Missed: looked safe, never started (Limerick 21551)": ("Limerick County Council", "21551"),
@@ -131,7 +132,7 @@ class Demo:
         feat = self.data[self.data.application_id == row.application_id].iloc[0]
         out = {"Council": row.council, "Reference": row.application_number, "Homes": int(row.residential_units),
                "Granted": str(row.effective_grant_date)[:10], "Expires": str(row.effective_expiry_date)[:10],
-               "Description": str(row.development_description)[:300],
+               "Description": textwrap.shorten(str(row.development_description), 420, placeholder=" …"),
                "What happened": (f"Started on {str(row.first_commencement_date)[:10]}" if feat.activated == 1
                                  else "Never started before expiry"),
                "Data split": {"train": "training years (2015-2019)", "valid": "validation year (2020)",
