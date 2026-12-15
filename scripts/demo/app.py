@@ -19,8 +19,8 @@ import pandas as pd  # noqa: E402
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import interactive as ia  # noqa: E402
 
-TITLE = "From Permission to Construction"
-SUBTITLE = "Predicting which Irish housing permissions are never started"
+TITLE = "Predicting the Non-Commencement of Irish Housing Developments"
+SUBTITLE = "Using Open Data and Machine Learning"
 DEFAULT_MODELS = ["Council history", "Logistic regression", "Random forest", "Gradient boosting"]
 CSS = """
 .stat-row {display:flex; gap:12px; flex-wrap:wrap; margin:6px 0 4px 0}
