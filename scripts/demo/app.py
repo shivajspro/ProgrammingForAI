@@ -139,7 +139,8 @@ def build(db_path):
                     gr.Markdown("Baselines ignore the feature choice. The random forest takes the longest to train.")
                 with gr.Column(scale=3):
                     status = gr.Markdown("Press **Train and compare**.", elem_classes="big")
-                    table = gr.Dataframe(label="Scores on the 2021 test year", interactive=False, wrap=True)
+                    table = gr.Dataframe(value=pd.DataFrame(columns=["Model", "Feat.", "ROC-AUC", "PR-AUC", "Brier", "Prec.", "Recall", "In report", "Secs"]),
+                                         label="Scores on the 2021 test year", interactive=False, wrap=True)
                     chart = gr.Plot(label="PR-AUC (higher is better)")
             run.click(app.compare, [models, groups], [status, table, chart])
 
