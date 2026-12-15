@@ -26,6 +26,18 @@ pip install -r requirements.txt
 
 Each notebook looks for the project folder at `MyDrive/Colab Notebooks/Programming for AI Project` (or `MyDrive/Programming for AI Project`). There are no other settings. The project owner creates the folder once by setting `CREATE_PROJECT_FOLDER = True` in notebook 01; teammates add a shortcut to the shared folder in their My Drive.
 
+## Where the data lives
+
+The code is in this repository. The data is not: the raw files, the SQLite database (`pai_project.db`, about 1.1 GB) and the figures are kept in the project owner's Google Drive folder `Colab Notebooks/Programming for AI Project/`, because they are too big for Git. That folder is private, so the raw data is included in the submission ZIP instead.
+
+To rerun the project from the ZIP:
+
+1. Create the folder `Colab Notebooks/Programming for AI Project/` in your own My Drive.
+2. Copy the raw data folder from the ZIP into it as `data/raw/`, keeping the dataset subfolders and their `manifest.json` files.
+3. Run notebooks 03 → 06 in Colab. They rebuild `data/database/pai_project.db` and all result tables from the raw files (about four minutes). Notebooks 01 and 02 are only needed to download fresh data.
+
+Without Colab, point `DATA` and `DB` at local paths instead (see "Running without Colab" below).
+
 ## Execution order
 
 Open each notebook in Colab from GitHub and click **Runtime → Run all**, in this order:
